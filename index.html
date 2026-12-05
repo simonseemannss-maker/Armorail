@@ -1506,10 +1506,6 @@ function buildUnderframe() {
       k.cyl(M.steel, 0.21, 0.004, e * (HS + 0.6215), BUF_Y, z, 'x', 48);                   // machined face
       k.cyl(M.frameDk, 0.07, 0.04, e * (HS + 0.565), BUF_Y, z, 'x', 24);
     }
-    // electrical / data jumper socket (WP5 secure data interface, WP2 power)
-    k.cbox(M.frameDk, 0.10, 0.16, 0.22, e * (HS + 0.05), 1.18, -0.62, 0, 0, 0, 0.012);
-    k.cbox(M.yellow, 0.02, 0.05, 0.12, e * (HS + 0.105), 1.23, -0.62);
-    k.cyl(M.dkSteel, 0.05, 0.03, e * (HS + 0.11), 1.16, -0.62, 'x', 20);
     // shunter's steps and grab handles at each corner
     for (const s of [-1, 1]) {
       const z = s * 1.32;
@@ -1637,6 +1633,10 @@ function buildDeck() {
 function buildUicCoupling() {
   const k = new Kit();
   for (const e of [-1, 1]) {
+    // electrical / data jumper socket (with the DAC, power and data run through its electrical coupler)
+    k.cbox(M.frameDk, 0.10, 0.16, 0.22, e * (HS + 0.05), 1.18, -0.62, 0, 0, 0, 0.012);
+    k.cbox(M.yellow, 0.02, 0.05, 0.12, e * (HS + 0.105), 1.23, -0.62);
+    k.cyl(M.dkSteel, 0.05, 0.03, e * (HS + 0.11), 1.16, -0.62, 'x', 20);
     // draw hook and screw coupling (hung on its hook)
     k.box(M.dkSteel, e * HS, 1.0, -0.04, e * (HS + 0.25), 1.12, 0.04, 0.01);
     const hook = shape([[0, 0], [0.13, 0], [0.18, 0.04], [0.19, 0.16], [0.14, 0.17], [0.13, 0.08], [0.10, 0.06], [0, 0.06]]);
@@ -1691,12 +1691,12 @@ function buildDac() {
     for (const s of [-1, 1]) k.cyl(M.red, 0.012, 0.13, DAC.PIV + 0.14, -0.215, s * 0.155, 'y', 10);   // centring springs (red)
     for (const s of [-1, 1]) for (const y of [-0.27, -0.13]) k.bolt(M.dkSteel, DAC.PIV + 0.03, y, s * 0.10, 'x', 0.022, 1);
     // head: body, two cups (cone and funnel) behind the gasket face plate
-    k.box(B, 0.76, -0.17, -0.235, 0.92, 0.15, 0.235, 0.02);
-    k.box(B, 0.90, 0.12, -0.235, F - 0.02, 0.15, 0.235, 0.004);
+    k.box(B, 0.76, -0.17, -0.235, 0.92, 0.13, 0.235, 0.02);
+    k.box(B, 0.90, 0.10, -0.235, F - 0.02, 0.13, 0.235, 0.004);
     k.box(B, 0.90, -0.17, -0.235, F - 0.02, -0.13, 0.235, 0.004);
-    for (const s of [-1, 1]) k.box(B, 0.90, -0.13, s * 0.235 - (s > 0 ? 0.03 : 0), F - 0.02, 0.12, s * 0.235 + (s > 0 ? 0 : 0.03), 0.004);
-    k.box(B, 0.90, -0.13, -0.012, F - 0.02, 0.12, 0.012);
-    const face = shape([[-0.25, -0.185], [0.25, -0.185], [0.25, 0.165], [-0.25, 0.165]], [circlePts(-0.12, 0, 0.105, 40), circlePts(0.12, 0, 0.105, 40)]);
+    for (const s of [-1, 1]) k.box(B, 0.90, -0.13, s * 0.235 - (s > 0 ? 0.03 : 0), F - 0.02, 0.10, s * 0.235 + (s > 0 ? 0 : 0.03), 0.004);
+    k.box(B, 0.90, -0.13, -0.012, F - 0.02, 0.10, 0.012);
+    const face = shape([[-0.22, -0.20], [0.22, -0.20], [0.25, -0.17], [0.25, 0.12], [0.22, 0.15], [-0.22, 0.15], [-0.25, 0.12], [-0.25, -0.17]], [circlePts(-0.12, 0, 0.105, 40), circlePts(0.12, 0, 0.105, 40), circlePts(0, -0.155, 0.028, 20)]);
     k.extrude(T, face, 0.02, F - 0.02, 0, 0, 0, Math.PI / 2, 0, 0.004, 2);
     // cone side (z < 0 seen from the front): socket cup and the protruding cone
     k.cyl(B, 0.105, 0.10, F - 0.07, 0, 0.12, 'x', 40, 0.105, true);
@@ -1709,18 +1709,25 @@ function buildDac() {
     k.cbox(M.white, 0.06, 0.05, 0.09, F - 0.05, 0, -0.10, 0, 0, 0, 0.01);
     k.cbox(M.dkSteel, 0.05, 0.03, 0.05, F - 0.05, 0, -0.16, 0, 0, 0, 0.006);
     // brake pipe valve (brass ring) on the face and face bolts
-    k.add(new THREE.TorusGeometry(0.03, 0.011, 10, 24), M.brass, F + 0.002, 0.115, 0.0, 0, Math.PI / 2, 0);
-    k.cyl(M.dkSteel, 0.02, 0.01, F - 0.002, 0.115, 0, 'x', 16);
-    for (const [y, z] of [[0.135, -0.22], [0.135, 0.22], [-0.155, -0.22], [-0.155, 0.22], [-0.155, 0], [0.0, 0.235]]) k.cyl(M.dkSteel, 0.011, 0.012, F + 0.004, y, z, 'x', 10);
+    k.add(new THREE.TorusGeometry(0.026, 0.01, 10, 24), M.brass, F + 0.002, 0.108, 0.0, 0, Math.PI / 2, 0);      // brake pipe valve (BP)
+    k.cyl(M.dkSteel, 0.017, 0.01, F - 0.002, 0.108, 0, 'x', 16);
+    k.cyl(M.black, 0.028, 0.03, F - 0.03, -0.155, 0, 'x', 20);                              // main reservoir pipe opening (MRP, 53 mm)
+    k.cyl(M.dkSteel, 0.018, 0.01, F - 0.04, -0.155, 0, 'x', 16);
+    for (const [y, z] of [[0.125, -0.225], [0.125, 0.225], [-0.175, -0.225], [-0.175, 0.225]]) k.cyl(M.dkSteel, 0.011, 0.012, F + 0.004, y, z, 'x', 10);
+    k.box(B, 0.80, -0.04, -0.247, 0.86, 0.04, -0.235, 0.004);                                  // status indicator housing (red flag shows when coupled)
     // gathering horn on the cone side, uncoupling handle below
     k.box(B, F - 0.06, -0.19, 0.20, F + 0.13, -0.17, 0.27, 0.004);
     k.box(B, F + 0.10, -0.19, 0.12, F + 0.13, -0.15, 0.27, 0.004);
-    k.tube(B, [[0.94, -0.17, -0.18], [0.96, -0.23, -0.26], [0.98, -0.40, -0.30], [0.985, -0.56, -0.30]], 0.022, 24, 10);
+    k.tube(B, [[0.94, -0.17, -0.18], [0.96, -0.23, -0.26], [0.975, -0.34, -0.30], [0.97, -0.40, -0.30]], 0.022, 24, 10);
+    k.rod(M.dkSteel, [0.97, -0.38, -0.30], [DAC.PIV + 0.07, -0.38, -0.36], 0.013);                                   // link to the side release rod
+    k.rod(M.dkSteel, [DAC.PIV + 0.07, -0.38, -0.36], [DAC.PIV + 0.07, -0.38, -1.36], 0.016);                          // release rod along the headstock
+    for (const z of [-0.55, -1.15]) { k.box(M.frameDk, DAC.PIV, -0.41, z - 0.02, DAC.PIV + 0.10, -0.35, z + 0.02, 0.004); }
+    k.tube(M.red, [[DAC.PIV + 0.07, -0.38, -1.36], [DAC.PIV + 0.10, -0.40, -1.42], [DAC.PIV + 0.16, -0.48, -1.44], [DAC.PIV + 0.20, -0.56, -1.44]], 0.018, 16, 8);   // pull handle at the wagon side
     // electric / data coupler box on top of the head (Type 4)
-    k.box(M.galv, 0.72, 0.16, -0.17, 0.97, 0.27, 0.17, 0.01);
-    k.box(M.black, 0.90, 0.155, -0.17, 0.975, 0.255, -0.04, 0.008);
-    for (const s of [-1, 1]) k.box(M.galv, 0.80, 0.27, s * 0.12 - 0.006, 0.83, 0.33, s * 0.12 + 0.006);
-    k.cyl(M.cable, 0.018, 0.30, 0.55, 0.20, -0.08, 'x', 10);
+    k.box(M.galv, 0.70, 0.13, -0.17, 0.965, 0.198, 0.17, 0.01);
+    k.box(M.black, 0.93, 0.135, -0.165, 0.972, 0.19, 0.165, 0.006);                    // flap (opens on coupling)
+    for (const s of [-1, 1]) k.bolt(M.dkSteel, 0.80, 0.198, s * 0.13, 'y', 0.02, 1);
+    k.tube(M.cable, [[0.70, 0.165, -0.08], [0.60, 0.15, -0.09], [0.48, 0.10, -0.10], [DAC.PIV + 0.01, 0.09, -0.10]], 0.016, 16, 8);
   });
   return k.build('dac');
 }
@@ -3907,15 +3914,15 @@ const ASSEMBLIES = [
   { id: 'bogie', name: '3-axle bogie', tag: 'R', text: 'Two three-axle bogies, as counted in the reference side view. Welded side frames over the axleboxes, double coil spring nests, centre bolster arched over the middle wheelset, four brake beams with composite blocks.', view: 'bogie' },
   { id: 'wheel', name: 'Wheelset and axlebox', tag: 'I', text: '840 mm wheels with machined flange and tread, 1360 mm back-to-back, cartridge axlebox with front cover, bearing temperature sensor for condition monitoring (WP5).', view: 'wheel' },
   { id: 'brake', name: 'Air brake equipment', tag: 'I', text: 'Body-mounted brake cylinder, distributor valve, auxiliary and control reservoirs, brake pipe and pull rods to both bogies, handbrake wheel and load changeover lever on the girder. Brake system and coupler are DAKO work items.', view: 'brake' },
-  { id: 'headstock', name: 'Headstock and draw gear', tag: 'R', text: 'Side buffers, the coupler (DAKO digital automatic coupler as intended, or today\u2019s UIC screw coupling with brake hoses, switchable under Systems), data and power jumper socket, shunter steps and grab handles.', view: 'headstock' },
-  { id: 'dac', name: 'DAKO digital automatic coupler', tag: 'C', text: 'Intended coupler, DAKO DAC (Scharfenberg principle, type 10 head): one head joins the train mechanically, the main brake pipe, power and data, with no one between the wagons. 1,000 kN tension (yield), 2,000 kN compression, +55 / \u2212110 mm stroke, 50 kJ, couples at 0.5\u201312 km/h, 75 m minimum curve, \u221240 to +70 \u00b0C. Shown with electric and data connection (DAC type 4); type 5 adds automated uncoupling. Level to be agreed with DAKO.', view: 'coupler', need: 'dac' },
+  { id: 'headstock', name: 'Headstock and draw gear', tag: 'R', text: 'Side buffers, the coupler (DAKO digital automatic coupler as intended, or today\u2019s UIC screw coupling with brake hoses, switchable under Systems; the DAC version is released from the wagon side by a pull handle), shunter steps and grab handles.', view: 'headstock' },
+  { id: 'dac', name: 'DAKO digital automatic coupler', tag: 'C', text: 'Intended coupler, DAKO DAC (Scharfenberg principle, type 10 head): one head joins the train mechanically, the main brake pipe, power and data, with no one between the wagons. 1,000 kN tension (yield), 2,000 kN compression, +55 / \u2212110 mm stroke, 50 kJ, couples at 0.5\u201312 km/h, 75 m minimum curve, \u221240 to +70 \u00b0C. Geometry to the EU DAC specification: coupling plane 620 mm ahead of the headstock, so the length over buffers stays 16,400 mm; side buffers kept; brake pipe and main reservoir valves in the face; electrical coupler on top, within 200 mm of the centre line; manual release from the wagon side. Shown as DAC type 4 (electric and data); type 5 adds automated uncoupling. Level to be agreed with DAKO.', view: 'coupler', need: 'dac' },
   { id: 'frame', name: 'Fish-belly underframe', tag: 'R', text: 'Two fish-belly main girders, deepest between the bogies, with I-section cross members, body bolsters and K-bracing. The loading-side web carries reinforced openings for the ramp pockets and outrigger boxes.', view: 'frame' },
   { id: 'deck', name: 'Deck and cargo securing', tag: 'R', text: 'Hardwood planking with galvanised lashing ladders across the deck, recessed lashing rings and twist-lock sockets that locate the superstructure modules. Track chocks clamp into the ladders.', view: 'deck' },
   { id: 'module', name: 'Enclosure module', tag: 'R', text: 'Four removable modules with the octagonal section of the reference. External ribs, spall liner inside, gull-wing access panels on gas struts with LED work lights, four roof lifting points per module.', view: 'module', need: 'encl' },
   { id: 'ramp', name: 'Side-loading ramp', tag: 'R', text: 'Two telescopic ramps at the vehicle track centres. Stowed in pockets under the deck, extended hydraulically, raised in guide channels until the head meets the deck edge; a hinged lip bridges the gap.', view: 'ramp', need: 'ramps' },
   { id: 'outrigger', name: 'Outrigger jack', tag: 'R', text: 'Telescopic cross-beam and two-stage jack with a swivel foot. It takes the side load while a vehicle climbs the ramps. Stows inside the girder belly, within the loading gauge.', view: 'outrigger', need: 'ramps' },
   { id: 'hpu', name: 'Power unit and shore supply', tag: 'C', text: 'WP2: hydraulic power unit between the ramp pockets for ramps and outriggers, and a shore supply socket on the girder for vehicle charging. Ratings are not specified in the source.', view: 'hpu' },
-  { id: 'telem', name: 'Telematics node', tag: 'C', text: 'WP5: GNSS antenna and telematics unit on the headstock, bearing sensors on the axleboxes, data jumper for multi-wagon monitoring.', view: 'telem' },
+  { id: 'telem', name: 'Telematics node', tag: 'C', text: 'WP5: GNSS antenna and telematics unit on the headstock, bearing sensors on the axleboxes. Train data runs through the DAC electrical coupler (a data jumper on the headstock with the UIC screw coupling).', view: 'telem' },
   { id: 'cuas', name: 'C-UAS integration provisions', tag: 'C', text: 'WP3: options A–E from the Czechia Systems document, with equipment, response chain and indicative prices. Opens the Counter-UAS tab.', view: 'cuas', need: 'cuas' },
   { id: 'shelter', name: 'Equipment shelter', tag: 'R', text: 'Ribbed shelter at the A-end of the enclosure, as in the reference side view. Houses the electronics and the mast base; air conditioning faces the vehicle bay.', view: 'shelter', need: 'encl' },
   { id: 'payload', name: 'MBT payload', tag: 'R', text: 'Representative 3rd-generation European MBT, about 64 t: 7.7 m hull, 3.76 m over skirts, 635 mm tracks. Secured with four chains and chocks in the lashing ladders.', view: 'payload', need: 'vehicle' },
